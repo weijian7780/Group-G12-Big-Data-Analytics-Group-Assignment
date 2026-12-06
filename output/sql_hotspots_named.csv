@@ -1,0 +1,21 @@
+label,lat,lon,n_pairs,p50_speed,share_stopped_offstop,nearest_stop,nearest_stop_m
+Congested (stopped away from stops),1.5363014814,103.746422,159,0,0.994,Simpang Jalan Firma 3/1,400
+Congested (stopped away from stops),1.5227359054,103.582424,30,0.1,0.967,Taman Pulai Mutiara 5,223
+Congested (stopped away from stops),1.513692188,103.645327,59,0.3,0.966,OPP 2N SHOP JALAN HANG JEBAT,187
+Congested (stopped away from stops),1.696827464,103.881214,96,0.1,0.958,Opp Kawasan Perindustrian Jalan Johor,423
+Congested (stopped away from stops),1.4978656827,103.658807,2317,0.1,0.943,HAB TAMAN TAN SRI YAACOB,132
+Congested (stopped away from stops),1.527257764,103.582424,3187,0,0.928,Taman Pulai Mutiara 6,29
+Congested (stopped away from stops),1.4164722267,103.65656,228,0.1,0.912,Puteri Harbour,50
+Congested (stopped away from stops),1.4956047534,103.744175,7507,0.3,0.909,Larkin Sentral,190
+Congested (stopped away from stops),1.5023875414,103.775627,169,0.1,0.858,SOGO Mid Valley,229
+Congested (stopped away from stops),1.4526470961,103.595904,57,0.2,0.842,PETRONAS NUSA PERINTIS,211
+Congested (stopped away from stops),1.649347948,103.627355,56,0.1,0.839,OPP Hospital Kulai,1109
+Congested (stopped away from stops),1.5363014814,103.757655,865,0,0.791,Opp Universal Cable,222
+Congested (stopped away from stops),1.4729954601,103.777873,88,1.5,0.784,Medan Selera Stulang Walk,223
+Congested (stopped away from stops),1.4594298841,103.901433,155,0.2,0.768,Terminal Bas Pasir Gudang,713
+Congested (stopped away from stops),1.4843001067,103.892447,294,0,0.762,KipMall Masai,320
+Congested (stopped away from stops),1.4978656827,103.654314,78,1.3,0.756,HAB TAMAN TAN SRI YAACOB,618
+Congested (stopped away from stops),1.3622099228,103.613876,101,0,0.752,SK TG Kupang,345
+Congested (stopped away from stops),1.4639517427,103.766641,294,0.6,0.738,Jb Sentral 2,186
+Congested (stopped away from stops),1.6041293613,103.622862,38,0.1,0.737,OPP Hab Pekan Senai,2473
+Congested (stopped away from stops),1.561171704,103.618369,747,0.2,0.732,Taman Sri Pulai (Lebuhraya Skudai - Pont,178

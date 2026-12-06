@@ -1,0 +1,11 @@
+step,n
+snapshots (feed versions),11054
+vehicle records (raw),727651
+records with no trip_id,0
+records with trip_id not in GTFS,0
+records outside Johor bbox,0
+"duplicate (vehicle, timestamp)",238
+clean vehicle records,727413
+distinct vehicles,148
+distinct trips observed,6728
+distinct routes observed,21

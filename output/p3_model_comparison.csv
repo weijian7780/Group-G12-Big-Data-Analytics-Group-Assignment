@@ -1,0 +1,7 @@
+model,engine,rmse,mae,r2,train_s
+Random forest (R ranger),R,5.415,3.491,0.881,76.86
+Gradient-boosted trees (Spark MLlib),Spark,5.888,3.963,0.859,84.53
+Random forest (Spark MLlib),Spark,6.517,4.421,0.828,39.5
+Linear regression (R lm),R,8.707,6.363,0.692,1.03
+Linear regression (Spark MLlib),Spark,8.708,6.361,0.692,7.55
+Baseline: training mean,Spark,15.701,10.541,-0,0

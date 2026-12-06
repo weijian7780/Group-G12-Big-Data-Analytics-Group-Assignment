@@ -1,0 +1,5 @@
+period,day_type,arrivals,mean_delay_min,on_time_share
+Off-peak,Weekday,130213,-0.84,0.296
+Off-peak,Weekend,33731,1.41,0.267
+Peak,Weekday,31871,5.53,0.278
+Peak,Weekend,8234,4.03,0.31

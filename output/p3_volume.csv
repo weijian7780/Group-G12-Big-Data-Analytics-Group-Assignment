@@ -1,0 +1,2 @@
+snapshots,records,first_snapshot,last_snapshot,days,raw_json_mb,clean_records,gps_pairs,arrivals,runtime_s
+11054,727651,2026-11-24 14:31:55,2026-12-06 00:35:53,7,242.0,727413,717772,209078,122.6
