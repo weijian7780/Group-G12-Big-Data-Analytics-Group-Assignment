@@ -45,7 +45,7 @@ seen <- if (sum(cov$trips_expected) > 0) sum(cov$trips_seen) / sum(cov$trips_exp
 <div><b>`r if (is.na(seen)) "n/a" else pct(seen)`</b><span>scheduled trips seen in the feed</span></div>
 </div>
 
-**Research question.** How do the buses we can actually see moving (GPS, GTFS-Realtime) compare with the published BAS.MY timetable (static GTFS)? Data window: `r vol$first_snapshot` to `r vol$last_snapshot` (`r vol$days` day(s), `r fmt(vol$raw_json_mb, 1)` MB raw JSON).
+**Research question.** How do the buses we can actually see moving (GPS, GTFS-Realtime) compare with the published BAS.MY timetable (static GTFS)? Data window: `r vol$first_snapshot` to `r vol$last_snapshot` (`r vol$days` `r if (vol$days == 1) 'day' else 'days'`, `r fmt(vol$raw_json_mb, 1)` MB raw JSON).
 
 # Pipeline
 
@@ -76,10 +76,15 @@ fig("fig03")
 ```
 
 ```{r}
-s1 <- score |> filter(!is.na(speed_obs_kmh)) |> mutate(gap = speed_obs_kmh - speed_sched_kmh)
+s1 <- score |> filter(!is.na(speed_obs_kmh), !is.na(speed_sched_kmh)) |> mutate(gap = speed_obs_kmh - speed_sched_kmh)
+# overall speed = mean over all moving GPS segments (same weighting as Fig 1); J32/J50 have no matched arrivals,
+# so weighting by arrivals_observed would return NA
+srh <- rd("p3_speed_route_hour.csv") |> filter(!is.na(sched_speed_mean))
+obs_all   <- sum(srh$speed_mean * srh$n_pairs) / sum(srh$n_pairs)
+sched_all <- sum(srh$sched_speed_mean * srh$n_pairs) / sum(srh$n_pairs)
 ```
 
-Measured over all observed routes, buses move at `r fmt(weighted.mean(s1$speed_obs_kmh, s1$arrivals_observed, na.rm = TRUE), 1)` km/h against `r fmt(weighted.mean(s1$speed_sched_kmh, s1$arrivals_observed, na.rm = TRUE), 1)` km/h implied by the timetable. `r sum(s1$gap > 0)` of `r nrow(s1)` routes run faster than scheduled, and `r sum(s1$gap < 0)` run slower. `r if (!is.null(st) && nrow(st)) paste0("Statistical test: ", st$test[1], ", median ", fmt(st$median_offpeak[1], 1), " vs ", fmt(st$median_peak[1], 1), " km/h, p = ", signif(st$p_value[1], 2), ".") else ""`
+Measured over all observed routes, buses move at `r fmt(obs_all, 1)` km/h against `r fmt(sched_all, 1)` km/h implied by the timetable. `r sum(s1$gap > 0)` of `r nrow(s1)` routes run faster than scheduled, and `r sum(s1$gap < 0)` run slower. `r if (!is.null(st) && nrow(st)) paste0("Statistical test: ", st$test[1], ", median ", fmt(st$median_offpeak[1], 1), " vs ", fmt(st$median_peak[1], 1), " km/h, ", if (st$p_value[1] < 0.001) "p < 0.001" else paste0("p = ", signif(st$p_value[1], 2)), ".") else ""`
 
 # Objective 2 · Punctuality and service gaps
 
@@ -97,10 +102,10 @@ fig("fig06")
 
 ```{r}
 knitr::kable(score |> filter(!is.na(trips_observed)) |>
-               transmute(Route = route, `Trips/day (sched.)` = trips_per_day, `Trips seen` = trips_observed,
+               transmute(Route = route, `Trips/day (sched.)` = trips_per_day, `Trips seen (all days)` = trips_observed,
                          `Mean delay (min)` = mean_delay_min, `On time` = pct(on_time_share), Early = pct(early_share),
                          Late = pct(late_share), `Bunched` = pct(bunching_share), `EWT (min)` = ewt_min),
-             caption = "Route scorecard (output of sql/03_queries.sql: route_scorecard)")
+             caption = "Route scorecard (output of sql/03_queries.sql: route_scorecard). J32 and J50 are not listed: their GPS trip labels do not match the timetable, so no arrivals could be matched.")
 ```
 
 # Objective 3 · Congestion hotspots
@@ -110,11 +115,17 @@ fig("fig07")
 ```
 
 ```{r}
-knitr::kable(prof |> transmute(Cluster = label, Cells = cells, `Median speed` = round(p50_speed, 1),
+knitr::kable(prof |> arrange(p50_speed) |>
+               mutate(label = ifelse(label == "Mixed / moderate",
+                                     ifelse(p50_speed == min(p50_speed[label == "Mixed / moderate"]), "Moderate urban", "Fast with some stops"), label)) |>
+               transmute(Cluster = label, Cells = cells, `Median speed` = round(p50_speed, 1),
                                `Stopped away from stop` = pct(share_stopped_offstop), `Dwell at stop` = pct(share_dwell_at_stop)),
              caption = "Median profile of each K-means cluster")
 if (file.exists(file.path(OUT_DIR, "sql_hotspots_named.csv")))
-  knitr::kable(head(rd("sql_hotspots_named.csv"), 10), caption = "Top congested cells, named by nearest stop (SQL)")
+  knitr::kable(head(rd("sql_hotspots_named.csv"), 10) |>
+                 transmute(`Nearest stop` = nearest_stop, `Distance to stop (m)` = nearest_stop_m, Lat = round(lat, 4), Lon = round(lon, 4),
+                           `GPS segments` = n_pairs, `Median speed (km/h)` = round(p50_speed, 1), `Stopped away from stop` = pct(share_stopped_offstop)),
+               caption = "Top congested cells (K-means cluster: congested), named by nearest stop (SQL)", format.args = list(big.mark = ","))
 ```
 
 # Objective 4 · Coverage
@@ -127,7 +138,8 @@ fig("fig08")
 
 ```{r}
 fig("fig09")
-knitr::kable(mc, caption = "Delay regression, held-out trips")
+knitr::kable(mc, col.names = c("Model", "Engine", "RMSE (min)", "MAE (min)", "R²", "Training time (s)"),
+             digits = c(0, 0, 2, 2, 3, 2), caption = "Delay regression, held-out trips")
 ```
 
 The best model is **`r best$model`** (RMSE `r fmt(best$rmse, 2)` min, R² `r fmt(best$r2, 2)`), against `r fmt(base$rmse, 2)` min for the training-mean baseline.
